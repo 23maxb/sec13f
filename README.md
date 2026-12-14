@@ -34,7 +34,13 @@ Every tab has **CSV**, **Excel** (.xlsx, built in the browser: typed numbers,
 frozen bold header, autofilter) and **Print / PDF** (print stylesheet,
 landscape; choose "Save as PDF"). Exports contain exactly what the tab shows:
 the selected quarters and Show filter on Quarterly changes, the selected
-period on Holdings. Defaults: 1 quarter, changes only.
+period on Holdings.
+
+Tabs: **Holdings** (default) · Quarterly changes · All filings. Holdings
+includes "% chg vs prev Q": the change in shares held vs the prior reported
+quarter, negatives in parentheses, "New" for positions not held before
+(Excel keeps it numeric with a `0.00"%";(0.00"%")` format). Changes tab
+defaults: 1 quarter, changes only.
 
 Link to a manager directly with `#cik=1067983`.
 

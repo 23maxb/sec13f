@@ -10,9 +10,10 @@ import { xlsxBlob } from "./xlsx.js";
 const $ = (id) => document.getElementById(id);
 
 const state = {
-  cik: null, company: "", filings: [], tab: "changes",
+  cik: null, company: "", filings: [], tab: "holdings",
   changes: null, changesQuarters: 0, // results + the quarter count they were built for
-  positions: null, positionsPeriod: "",
+  changesLoading: false,
+  positions: null, positionsPeriod: "", prevPositions: null, prevPeriod: "",
 };
 const runs = { changes: 0, holdings: 0 }; // ignore results of superseded loads
 
@@ -33,7 +34,8 @@ function currentView() {
     return changesView(state.changes, $("status-filter").value, state.changesQuarters);
   }
   if (state.tab === "holdings" && state.positions) {
-    return holdingsView(state.positions, state.positionsPeriod);
+    return holdingsView(state.positions, state.positionsPeriod,
+      state.prevPositions, state.prevPeriod);
   }
   if (state.tab === "filings" && state.filings.length) return filingsView(state.filings);
   return null;
@@ -99,7 +101,8 @@ async function openFiler(cik) {
   const { company, filings } = await list13fFilings(cik);
   if (!filings.length) { status(`CIK ${cik} has no 13F filings.`); return; }
   Object.assign(state, { cik: String(parseInt(cik, 10)), company, filings,
-    changes: null, positions: null, positionsPeriod: "" });
+    changes: null, changesLoading: false,
+    positions: null, positionsPeriod: "", prevPositions: null, prevPeriod: "" });
   history.replaceState(null, "", `#cik=${state.cik}`);
 
   const reports = filings.filter((f) => f.form.startsWith("13F-HR"));
@@ -118,23 +121,27 @@ async function openFiler(cik) {
     showTab("filings");
     return;
   }
-  showTab("changes");
-  await runChanges();
+  showTab("holdings"); // loads holdings; changes load when their tab opens
 }
 
 async function runChanges() {
   const n = +$("quarters").value;
   const id = ++runs.changes;
   state.changes = null;
+  state.changesLoading = true;
   updateExportButtons();
   status(`Fetching ${n + 1} quarters…`);
-  const results = await quarterlyChanges(state.filings, n,
-    (done, total) => id === runs.changes && status(`Fetched ${done}/${total} quarters…`));
-  if (id !== runs.changes) return; // a newer request replaced this one
-  state.changes = results;
-  state.changesQuarters = n;
-  renderChanges();
-  status("");
+  try {
+    const results = await quarterlyChanges(state.filings, n,
+      (done, total) => id === runs.changes && status(`Fetched ${done}/${total} quarters…`));
+    if (id !== runs.changes) return; // a newer request replaced this one
+    state.changes = results;
+    state.changesQuarters = n;
+    renderChanges();
+    status("");
+  } finally {
+    if (id === runs.changes) state.changesLoading = false;
+  }
 }
 
 function renderChanges() {
@@ -149,11 +156,20 @@ async function loadHoldings() {
   state.positions = null;
   updateExportButtons();
   status(`Loading holdings for ${period}…`);
-  const rows = await snapshot(groupByPeriod(state.filings)[period]);
+  const byPeriod = groupByPeriod(state.filings);
+  const periods = Object.keys(byPeriod).sort();
+  const prevPeriod = periods[periods.indexOf(period) - 1] || "";
+  const [rows, prevRows] = await Promise.all([
+    snapshot(byPeriod[period]),
+    prevPeriod ? snapshot(byPeriod[prevPeriod]) : null,
+  ]);
   if (id !== runs.holdings) return;
   state.positions = rows ? aggregate(rows) : null;
   state.positionsPeriod = period;
-  $("holdings-out").innerHTML = rows ? holdingsHtml(state.positions)
+  state.prevPositions = prevRows ? aggregate(prevRows) : null;
+  state.prevPeriod = prevRows ? prevPeriod : "";
+  $("holdings-out").innerHTML = rows ? holdingsHtml(holdingsView(state.positions,
+    period, state.prevPositions, state.prevPeriod))
     : "<p>This filing predates XML info tables (pre-2013). Open it from All filings.</p>";
   status("");
   updateExportButtons();
@@ -165,6 +181,7 @@ function showTab(name) {
     b.classList.toggle("active", b.dataset.tab === name));
   for (const t of ["changes", "holdings", "filings"]) $(`tab-${t}`).hidden = t !== name;
   if (name === "holdings" && !state.positions) guarded(loadHoldings);
+  if (name === "changes" && !state.changes && !state.changesLoading) guarded(runChanges);
   updateExportButtons();
 }
 

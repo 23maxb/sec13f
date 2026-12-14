@@ -13,6 +13,12 @@ export function fmtUsd(n) {
   return `$${Math.round(n)}`;
 }
 
+export function fmtPctParen(n) {
+  if (n === "" || n == null || !Number.isFinite(+n)) return n ?? "";
+  const s = `${Math.abs(+n).toFixed(2)}%`;
+  return +n < 0 ? `(${s})` : s;
+}
+
 export const fmtSigned = (n) => (n > 0 ? "+" : "") + fmtInt(n);
 
 export function viewToCsv(view) {

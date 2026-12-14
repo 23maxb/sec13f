@@ -1,7 +1,7 @@
 // HTML rendering for matches, filings, holdings and changes.
 import { secFolderUrl } from "./edgar.js";
 import { STATUS_ORDER } from "./changes.js";
-import { esc, fmtInt, fmtSigned, fmtUsd } from "./format.js";
+import { esc, fmtInt, fmtPctParen, fmtSigned, fmtUsd } from "./format.js";
 import { keepRow } from "./views.js";
 
 const table = (head, body) =>
@@ -20,16 +20,19 @@ export function filingsHtml(filings) {
   return table("<th>Filed</th><th>Form</th><th>Period</th><th>Accession</th>", rows);
 }
 
-export function holdingsHtml(positions) {
-  const list = [...positions.values()].sort((a, b) => b.value - a.value);
-  const total = list.reduce((s, p) => s + p.value, 0) || 1;
-  const rows = list.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.cls)}</td>
+export function holdingsHtml(view) {
+  const rows = view.rows.map((p) => {
+    const cls = p.chg === "New" || p.chg > 0 ? "pos" : p.chg < 0 ? "neg" : "";
+    return `<tr><td>${esc(p.name)}</td><td>${esc(p.cls)}</td>
     <td>${esc(p.cusip)}</td><td>${esc(p.putCall)}</td>
     <td class="num">${fmtInt(p.shares)}</td><td class="num">${fmtUsd(p.value)}</td>
-    <td class="num">${(p.value / total * 100).toFixed(2)}%</td></tr>`).join("");
-  return `<p class="muted">${list.length} positions · total ${fmtUsd(total)}</p>` + table(
+    <td class="num">${p.pct.toFixed(2)}%</td>
+    <td class="num ${cls}">${esc(fmtPctParen(p.chg))}</td></tr>`;
+  }).join("");
+  return `<p class="muted">${view.rows.length} positions · total ${fmtUsd(view.total)}</p>` + table(
     `<th>Issuer</th><th>Class</th><th>CUSIP</th><th>Put/Call</th>
-     <th class="num">Shares</th><th class="num">Value</th><th class="num">% port.</th>`, rows);
+     <th class="num">Shares</th><th class="num">Value</th><th class="num">% port.</th>
+     <th class="num" title="Change in shares held vs the previous quarter">% chg vs prev Q</th>`, rows);
 }
 
 export function changesHtml(results, filter) {

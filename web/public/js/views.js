@@ -37,6 +37,7 @@ const HOLDING_COLS = [
   { key: "shares", label: "Shares", type: "int" },
   { key: "value", label: "Value", type: "usd" },
   { key: "pct", label: "% port.", type: "pct" },
+  { key: "chg", label: "% chg vs prev Q", type: "pctp" },
 ];
 
 const FILING_COLS = [
@@ -58,15 +59,26 @@ export function changesView(results, filter, quarters) {
   };
 }
 
-export function holdingsView(positions, period) {
-  const list = [...positions.values()].sort((a, b) => b.value - a.value);
-  const total = list.reduce((s, p) => s + p.value, 0) || 1;
+/** % change in shares vs the prior period: number, "New", or "" if unknown. */
+function shareChange(key, p, prevPositions) {
+  if (!prevPositions) return "";
+  const prev = prevPositions.get(key);
+  if (!prev || !prev.shares) return "New";
+  return +(((p.shares - prev.shares) / prev.shares) * 100).toFixed(2);
+}
+
+export function holdingsView(positions, period, prevPositions, prevPeriod) {
+  const list = [...positions.entries()].sort((a, b) => b[1].value - a[1].value);
+  const total = list.reduce((s, [, p]) => s + p.value, 0) || 1;
+  const vs = prevPositions ? ` · % chg vs ${prevPeriod}` : " · no prior quarter to compare";
   return {
     slug: `holdings_${period}`,
     title: "Holdings",
-    subtitle: `Period ${period} · ${list.length} positions`,
+    subtitle: `Period ${period} · ${list.length} positions · total $${Math.round(total).toLocaleString("en-US")}${vs}`,
     columns: HOLDING_COLS,
-    rows: list.map((p) => ({ ...p, pct: +((p.value / total) * 100).toFixed(2) })),
+    total,
+    rows: list.map(([key, p]) => ({ ...p, pct: +((p.value / total) * 100).toFixed(2),
+      chg: shareChange(key, p, prevPositions) })),
   };
 }
 
