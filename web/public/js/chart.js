@@ -32,7 +32,7 @@ const fmtDate = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US",
   { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
 
 /**
- * points: [[isoDate, adjClose, close], ...] ascending.
+ * points: [[isoDate, adjClose, close?], ...] ascending.
  * opts: { refDate, refLabel, ariaLabel }
  */
 export function renderPriceChart(container, points, opts = {}) {
@@ -122,7 +122,7 @@ export function renderPriceChart(container, points, opts = {}) {
     const v = document.createElement("strong"); v.textContent = fmtPrice(adj);
     const dl = document.createElement("div"); dl.className = "muted"; dl.textContent = `Week of ${fmtDate(d)}`;
     tip.append(v, dl);
-    if (Math.abs(close - adj) > 0.005) {
+    if (close != null && Math.abs(close - adj) > 0.005) {
       const c = document.createElement("div"); c.className = "muted";
       c.textContent = `Unadjusted close ${fmtPrice(close)}`;
       tip.append(c);

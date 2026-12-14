@@ -1,4 +1,4 @@
-// Stock price dialog: CUSIP -> ticker -> Alpha Vantage weekly prices -> chart.
+// Stock price dialog: CUSIP -> ticker -> Twelve Data weekly prices -> chart.
 import { fmtPrice, renderPriceChart } from "./chart.js";
 
 const $ = (id) => document.getElementById(id);
@@ -29,9 +29,9 @@ function visiblePoints() {
 function renderTable(pts) {
   const body = $("stock-table").querySelector("tbody");
   body.replaceChildren();
-  for (const [d, adj, close] of [...pts].reverse()) {
+  for (const [d, adj] of [...pts].reverse()) {
     const tr = document.createElement("tr");
-    for (const [v, num] of [[d, false], [fmtPrice(adj), true], [fmtPrice(close), true]]) {
+    for (const [v, num] of [[d, false], [fmtPrice(adj), true]]) {
       const td = document.createElement("td");
       td.textContent = v;
       if (num) td.className = "num";

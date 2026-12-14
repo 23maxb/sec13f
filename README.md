@@ -15,10 +15,10 @@ quarter-over-quarter position changes. Two front ends, same logic:
 cd web
 npm install
 echo 'SEC_USER_AGENT="Your Name you@example.com"' > .dev.vars   # SEC requires a contact UA
-echo 'ALPHAVANTAGE_KEY="your-key"' >> .dev.vars
+echo 'TWELVEDATA_KEY="your-key"' >> .dev.vars
 npx wrangler dev                       # http://localhost:8787
 npx wrangler secret put SEC_USER_AGENT # once, for production
-npx wrangler secret put ALPHAVANTAGE_KEY # price charts (alphavantage.co key)
+npx wrangler secret put TWELVEDATA_KEY  # price charts (twelvedata.com key)
 npx wrangler deploy
 ```
 
@@ -34,10 +34,11 @@ Workers" template) and `CLOUDFLARE_ACCOUNT_ID`. The Worker secret
 
 Click any issuer name (Holdings or Quarterly changes) for a weekly,
 split/dividend-adjusted price chart (1Y / 5Y / 10Y / Max) with the 13F period
-marked, a hover/keyboard crosshair and a data table. The Alpha Vantage free tier
-allows ~25 calls/day for the whole site, so prices are cached globally in KV for
-a day and tickers for 90 days; if the limit is hit, cached data is served or a
-message is shown. Users can override the matched ticker.
+marked, a hover/keyboard crosshair and a data table. Prices come from Twelve
+Data (free tier: 800 credits/day, 8/min for the whole site), cached globally in
+KV for a day; tickers are cached for 90 days. If the limit is hit, cached data
+is served or a message is shown. Users can override the matched ticker.
+(Alpha Vantage was tried first but throttles requests from Cloudflare IPs.)
 
 ### Exports
 
@@ -62,8 +63,8 @@ Worker routes (GET only, everything else 400/404):
 | `/api/search?q=NAME` | EDGAR company browse, `type=13F-HR` (Atom) | 1 h |
 | `/api/submissions/CIK##########.json` | `data.sec.gov/submissions` | 1 h |
 | `/api/archives/{cik}/{acc}/{index.json,*.xml}` | filing documents | 30 d |
-| `/api/ticker?cusip=&name=` | OpenFIGI CUSIP→ticker, fallback Alpha Vantage SYMBOL_SEARCH | KV 90 d |
-| `/api/prices?symbol=` | Alpha Vantage `TIME_SERIES_WEEKLY_ADJUSTED` | KV 1 d (stale served if limit hit) |
+| `/api/ticker?cusip=&name=` | OpenFIGI CUSIP→ticker, fallback Twelve Data symbol search | KV 90 d |
+| `/api/prices?symbol=` | Twelve Data `time_series` 1week, `adjust=all` | KV 1 d (stale served if limit hit) |
 
 The Worker only streams bytes, so it stays within the free plan's CPU limit
 even for managers with very large filings.
