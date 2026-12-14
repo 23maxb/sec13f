@@ -97,3 +97,51 @@ footer { margin: 3rem auto 2rem; font-size: .8rem; color: var(--muted); }
   .quarter h3 { break-after: avoid; font-size: 10pt; }
   a { color: inherit; text-decoration: none; }
 }
+
+/* ---------- stock link + price dialog ---------- */
+:root { --series: #2563eb; --grid: #ececea; }
+@media (prefers-color-scheme: dark) { :root { --series: #4f8ff7; --grid: #2e2a27; } }
+button.stock { all: unset; cursor: pointer; text-decoration: underline dotted var(--muted);
+  text-underline-offset: 3px; }
+button.stock:hover { color: var(--accent); text-decoration-color: var(--accent); }
+button.stock:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+
+dialog#stock-dialog { width: min(960px, 94vw); max-height: 92vh; border: 1px solid var(--line);
+  border-radius: 12px; background: var(--card); color: var(--fg); padding: 1rem 1.25rem; }
+dialog#stock-dialog::backdrop { background: rgb(0 0 0 / .45); }
+.sd-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+.sd-head h2 { margin: 0; font-size: 1.2rem; }
+.ticker { font-size: .85rem; padding: .1rem .45rem; border: 1px solid var(--line); border-radius: 6px;
+  color: var(--muted); vertical-align: middle; }
+.sd-controls { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin: .8rem 0 .4rem; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { background: none; color: var(--muted); border-radius: 0; padding: .3rem .7rem; }
+.seg button.active { background: var(--bg); color: var(--fg); font-weight: 600; }
+.ticker-form { margin-left: auto; display: flex; gap: .4rem; align-items: center; }
+.ticker-form input { padding: .3rem .5rem; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--card); text-transform: uppercase; }
+.ticker-form button { padding: .3rem .7rem; }
+#stock-msg { min-height: 1.2rem; font-size: .9rem; }
+#stock-msg.error { color: var(--exited); }
+.chart-box { position: relative; min-height: 320px; }
+.pchart { display: block; max-width: 100%; height: auto; outline: none; touch-action: none; }
+.pchart:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pchart .grid line { stroke: var(--grid); stroke-width: 1; }
+.pchart .axis { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.pchart .area { fill: var(--series); fill-opacity: .1; stroke: none; }
+.pchart .line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.pchart .dot { fill: var(--series); stroke: var(--card); stroke-width: 2; }
+.pchart .end-label { fill: var(--fg); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pchart .ref { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.pchart .hair { stroke: var(--muted); stroke-width: 1; }
+.ptip { position: absolute; pointer-events: none; background: var(--card); border: 1px solid var(--line);
+  border-radius: 8px; padding: .35rem .6rem; font-size: .82rem; box-shadow: 0 4px 14px rgb(0 0 0 / .12);
+  white-space: nowrap; }
+.ptip strong { font-size: .95rem; font-variant-numeric: tabular-nums; }
+.sd-table summary { cursor: pointer; color: var(--muted); margin: .5rem 0; }
+.sd-table .table-wrap { max-height: 260px; overflow: auto; }
+.small { font-size: .78rem; margin: .6rem 0 0; }
+@media print {
+  button.stock { text-decoration: none; }
+  dialog#stock-dialog { display: none; }
+}

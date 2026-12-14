@@ -6,6 +6,7 @@ import { downloadBlob, viewToCsv } from "./format.js";
 import { changesHtml, filingsHtml, holdingsHtml, matchesHtml } from "./render.js";
 import { changesView, filingsView, holdingsView } from "./views.js";
 import { xlsxBlob } from "./xlsx.js";
+import { initStockDialog } from "./stock.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -199,6 +200,8 @@ $("dl-csv").addEventListener("click", exportCsv);
 $("dl-xlsx").addEventListener("click", exportXlsx);
 $("print").addEventListener("click", printView);
 window.addEventListener("beforeprint", fillPrintHead); // also covers Ctrl/Cmd+P
+
+initStockDialog();
 
 const m = location.hash.match(/cik=(\d+)/);
 if (m) { $("q").value = m[1]; guarded(() => openFiler(m[1])); }

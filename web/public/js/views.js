@@ -76,6 +76,7 @@ export function holdingsView(positions, period, prevPositions, prevPeriod) {
     title: "Holdings",
     subtitle: `Period ${period} · ${list.length} positions · total $${Math.round(total).toLocaleString("en-US")}${vs}`,
     columns: HOLDING_COLS,
+    period,
     total,
     rows: list.map(([key, p]) => ({ ...p, pct: +((p.value / total) * 100).toFixed(2),
       chg: shareChange(key, p, prevPositions) })),

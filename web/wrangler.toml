@@ -9,3 +9,10 @@ run_worker_first = ["/api/*"]
 
 # SEC_USER_AGENT is a secret: `npx wrangler secret put SEC_USER_AGENT`
 # For local dev put it in .dev.vars (git-ignored).
+
+# Global cache for ticker lookups and Alpha Vantage prices (free tier is ~25 calls/day)
+[[kv_namespaces]]
+binding = "CACHE"
+id = "38a3740808ad4ea894509f946043a566"
+
+# ALPHAVANTAGE_KEY is a secret: `npx wrangler secret put ALPHAVANTAGE_KEY`

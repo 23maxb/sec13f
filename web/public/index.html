@@ -78,6 +78,37 @@
     </section>
   </main>
 
+  <dialog id="stock-dialog" aria-labelledby="stock-name">
+    <div class="sd-head">
+      <div>
+        <h2><span id="stock-name"></span> <span id="stock-symbol" class="ticker"></span></h2>
+        <div id="stock-sub" class="muted"></div>
+      </div>
+      <button id="stock-close" class="secondary" aria-label="Close">✕</button>
+    </div>
+    <div class="sd-controls">
+      <div id="stock-ranges" class="seg" role="group" aria-label="Time range">
+        <button data-range="1Y">1Y</button><button data-range="5Y" class="active">5Y</button>
+        <button data-range="10Y">10Y</button><button data-range="Max">Max</button>
+      </div>
+      <span id="stock-summary"></span>
+      <form id="stock-ticker-form" class="ticker-form">
+        <label>Ticker <input id="stock-ticker-input" size="8" autocomplete="off" spellcheck="false"></label>
+        <button type="submit" class="secondary">Load</button>
+      </form>
+    </div>
+    <div id="stock-msg" class="muted" role="status"></div>
+    <div id="stock-chart" class="chart-box"></div>
+    <details class="sd-table">
+      <summary>Show data</summary>
+      <div class="table-wrap"><table id="stock-table">
+        <thead><tr><th>Week ending</th><th class="num">Adj. close</th><th class="num">Close</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </details>
+    <p class="muted small">Weekly prices from Alpha Vantage, adjusted for splits and dividends. Ticker matched from CUSIP via OpenFIGI; check it, or type another.</p>
+  </dialog>
+
   <footer>
     Data: SEC EDGAR 13F filings, fetched live and cached. 13Fs show long US-listed positions at quarter end
     (filed up to 45 days later); they exclude shorts, swaps and non-US listings. Not investment advice.

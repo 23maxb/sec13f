@@ -4,6 +4,12 @@ import { STATUS_ORDER } from "./changes.js";
 import { esc, fmtInt, fmtPctParen, fmtSigned, fmtUsd } from "./format.js";
 import { keepRow } from "./views.js";
 
+/** Issuer name as a button that opens the price chart (see stock.js). */
+const stockBtn = (name, cls, cusip, pc, period) =>
+  `<button type="button" class="stock" data-name="${esc(name)}" data-cls="${esc(cls)}"
+    data-cusip="${esc(cusip)}" data-pc="${esc(pc)}" data-period="${esc(period)}"
+    title="Show price history">${esc(name)}</button>`;
+
 const table = (head, body) =>
   `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 
@@ -23,7 +29,7 @@ export function filingsHtml(filings) {
 export function holdingsHtml(view) {
   const rows = view.rows.map((p) => {
     const cls = p.chg === "New" || p.chg > 0 ? "pos" : p.chg < 0 ? "neg" : "";
-    return `<tr><td>${esc(p.name)}</td><td>${esc(p.cls)}</td>
+    return `<tr><td>${stockBtn(p.name, p.cls, p.cusip, p.putCall, view.period)}</td><td>${esc(p.cls)}</td>
     <td>${esc(p.cusip)}</td><td>${esc(p.putCall)}</td>
     <td class="num">${fmtInt(p.shares)}</td><td class="num">${fmtUsd(p.value)}</td>
     <td class="num">${p.pct.toFixed(2)}%</td>
@@ -45,7 +51,7 @@ export function changesHtml(results, filter) {
     const body = shown.map((r) => {
       const cls = r.shares_change > 0 ? "pos" : r.shares_change < 0 ? "neg" : "";
       return `<tr><td class="s-${r.status}">${r.status}</td>
-        <td>${esc(r.name)}</td><td>${esc(r.class)}${r.put_call ? " · " + esc(r.put_call) : ""}</td>
+        <td>${stockBtn(r.name, r.class, r.cusip, r.put_call, r.period)}</td><td>${esc(r.class)}${r.put_call ? " · " + esc(r.put_call) : ""}</td>
         <td class="num">${fmtInt(r.shares_prev)}</td><td class="num">${fmtInt(r.shares)}</td>
         <td class="num ${cls}">${fmtSigned(r.shares_change)}</td>
         <td class="num ${cls}">${r.pct_change === "" ? "" : (r.pct_change > 0 ? "+" : "") + r.pct_change + "%"}</td>

@@ -2,6 +2,8 @@
 // The browser does all parsing; this only adds the SEC-required
 // User-Agent, restricts which SEC URLs can be fetched, and caches.
 
+import { priceHistory, tickerLookup } from "./prices.js";
+
 const SEC = "https://www.sec.gov";
 const DATA = "https://data.sec.gov";
 
@@ -77,6 +79,12 @@ export default {
       return env.ASSETS.fetch(request);
     }
     if (request.method !== "GET") return json(405, { error: "GET only" });
+    try {
+      if (url.pathname === "/api/ticker") return await tickerLookup(url, env);
+      if (url.pathname === "/api/prices") return await priceHistory(url, env);
+    } catch (e) {
+      return json(502, { error: "lookup failed" });
+    }
 
     for (const r of ROUTES) {
       const m = url.pathname.match(r.re);
