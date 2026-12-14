@@ -20,6 +20,14 @@ npx wrangler secret put SEC_USER_AGENT # once, for production
 npx wrangler deploy
 ```
 
+### Auto-deploy
+
+`.github/workflows/deploy.yml` deploys the Worker on every push to `main` that
+touches `web/` (or via "Run workflow"). It needs two repo secrets:
+`CLOUDFLARE_API_TOKEN` (dashboard → My Profile → API Tokens → "Edit Cloudflare
+Workers" template) and `CLOUDFLARE_ACCOUNT_ID`. The Worker secret
+`SEC_USER_AGENT` is set once with `wrangler secret put` and survives deploys.
+
 Link to a manager directly with `#cik=1067983`.
 
 Worker routes (GET only, everything else 400/404):
