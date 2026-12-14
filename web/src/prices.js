@@ -116,7 +116,8 @@ export async function priceHistory(url, env) {
   } catch (e) {
     if (cached) return json(200, { ...cached, stale: true }, 300); // serve old data
     if (e instanceof AvLimitError) {
-      return json(429, { error: "Daily price-data limit reached (Alpha Vantage free tier). Try again tomorrow." });
+      return json(429, { error: "Daily price-data limit reached (Alpha Vantage free tier). Try again tomorrow.",
+        detail: String(e.message).slice(0, 300) });
     }
     return json(502, { error: "Price service unavailable" });
   }
