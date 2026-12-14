@@ -28,17 +28,28 @@
         <h2 id="filer-name"></h2>
         <span id="filer-meta" class="muted"></span>
       </div>
+      <div id="print-head" class="print-only">
+        <div class="print-title"><b>sec13f</b> · <span id="ph-company"></span> <span id="ph-cik" class="muted"></span></div>
+        <div id="ph-view"></div>
+        <div id="ph-meta" class="muted"></div>
+      </div>
       <nav class="tabs">
         <button data-tab="changes" class="active">Quarterly changes</button>
         <button data-tab="holdings">Holdings</button>
         <button data-tab="filings">All filings</button>
       </nav>
+      <div class="export">
+        <span class="muted">Export what's shown:</span>
+        <button id="dl-csv" class="secondary" disabled>CSV</button>
+        <button id="dl-xlsx" class="secondary" disabled>Excel</button>
+        <button id="print" class="secondary" disabled>Print / PDF</button>
+      </div>
 
       <div id="tab-changes" class="tab">
         <div class="controls">
           <label>Quarters
             <select id="quarters">
-              <option>1</option><option>2</option><option selected>4</option>
+              <option selected>1</option><option>2</option><option>4</option>
               <option>8</option><option>12</option><option>20</option>
             </select>
           </label>
@@ -50,8 +61,6 @@
               <option value="REDUCED">Reduced</option><option value="EXITED">Exited</option>
             </select>
           </label>
-          <button id="run-changes">Compare</button>
-          <button id="dl-changes" class="secondary" disabled>Download CSV</button>
         </div>
         <div id="changes-out"></div>
       </div>
@@ -59,7 +68,6 @@
       <div id="tab-holdings" class="tab" hidden>
         <div class="controls">
           <label>Period <select id="period"></select></label>
-          <button id="dl-holdings" class="secondary" disabled>Download CSV</button>
         </div>
         <div id="holdings-out"></div>
       </div>

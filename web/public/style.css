@@ -68,3 +68,32 @@ tr:last-child td { border-bottom: 0; }
 .pos { color: var(--new); } .neg { color: var(--exited); }
 
 footer { margin: 3rem auto 2rem; font-size: .8rem; color: var(--muted); }
+
+.export { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin: -.25rem 0 1rem; font-size: .9rem; }
+.export button { padding: .35rem .8rem; }
+.print-only { display: none; }
+
+/* ---------- print / PDF ---------- */
+@page { size: landscape; margin: 12mm; }
+@media print {
+  :root { --bg: #fff; --fg: #000; --muted: #555; --line: #ccc; --card: #fff;
+    --new: #15803d; --added: #4d7c0f; --reduced: #b45309; --exited: #b91c1c; }
+  body { font-size: 9pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  header, form#search, .hint, #status, #matches, .tabs, .export, .controls,
+  .filer-head, footer, .tab[hidden] { display: none !important; }
+  main { max-width: none; padding: 0; }
+  .print-only { display: block; }
+  #print-head { margin-bottom: 8pt; border-bottom: 1px solid #000; padding-bottom: 4pt; }
+  .print-title { font-size: 13pt; }
+  #ph-view { font-weight: 600; margin-top: 2pt; }
+  #ph-meta { font-size: 8pt; }
+  .table-wrap { overflow: visible; border: 0; border-radius: 0; }
+  table { font-size: 8pt; }
+  th { position: static; border-bottom: 1px solid #000; }
+  th, td { padding: 2pt 5pt; }
+  thead { display: table-header-group; } /* repeat header on every page */
+  tr { break-inside: avoid; }
+  .quarter { break-inside: auto; margin-bottom: 10pt; }
+  .quarter h3 { break-after: avoid; font-size: 10pt; }
+  a { color: inherit; text-decoration: none; }
+}

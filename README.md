@@ -28,6 +28,14 @@ touches `web/` (or via "Run workflow"). It needs two repo secrets:
 Workers" template) and `CLOUDFLARE_ACCOUNT_ID`. The Worker secret
 `SEC_USER_AGENT` is set once with `wrangler secret put` and survives deploys.
 
+### Exports
+
+Every tab has **CSV**, **Excel** (.xlsx, built in the browser: typed numbers,
+frozen bold header, autofilter) and **Print / PDF** (print stylesheet,
+landscape; choose "Save as PDF"). Exports contain exactly what the tab shows:
+the selected quarters and Show filter on Quarterly changes, the selected
+period on Holdings. Defaults: 1 quarter, changes only.
+
 Link to a manager directly with `#cik=1067983`.
 
 Worker routes (GET only, everything else 400/404):

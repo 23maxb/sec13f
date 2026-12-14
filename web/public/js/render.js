@@ -2,6 +2,7 @@
 import { secFolderUrl } from "./edgar.js";
 import { STATUS_ORDER } from "./changes.js";
 import { esc, fmtInt, fmtSigned, fmtUsd } from "./format.js";
+import { keepRow } from "./views.js";
 
 const table = (head, body) =>
   `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
@@ -31,19 +32,13 @@ export function holdingsHtml(positions) {
      <th class="num">Shares</th><th class="num">Value</th><th class="num">% port.</th>`, rows);
 }
 
-function keep(r, filter) {
-  if (filter === "all") return true;
-  if (filter === "moves") return r.status !== "UNCHANGED";
-  return r.status === filter;
-}
-
 export function changesHtml(results, filter) {
   if (!results.length) return "<p>Need at least two quarters with XML holdings to compare.</p>";
   return results.map((rows) => {
     const counts = Object.keys(STATUS_ORDER)
       .map((s) => [s, rows.filter((r) => r.status === s).length]).filter(([, n]) => n);
     const chips = counts.map(([s, n]) => `<span class="chip s-${s}">${n} ${s.toLowerCase()}</span>`).join("");
-    const shown = rows.filter((r) => keep(r, filter));
+    const shown = rows.filter((r) => keepRow(r, filter));
     const body = shown.map((r) => {
       const cls = r.shares_change > 0 ? "pos" : r.shares_change < 0 ? "neg" : "";
       return `<tr><td class="s-${r.status}">${r.status}</td>

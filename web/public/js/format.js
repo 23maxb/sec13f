@@ -15,19 +15,22 @@ export function fmtUsd(n) {
 
 export const fmtSigned = (n) => (n > 0 ? "+" : "") + fmtInt(n);
 
-export function toCsv(rows, fields) {
+export function viewToCsv(view) {
   const cell = (v) => {
     const s = String(v ?? "");
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  return [fields.join(","), ...rows.map((r) => fields.map((f) => cell(r[f])).join(","))].join("\n");
+  const head = view.columns.map((c) => cell(c.label)).join(",");
+  const body = view.rows.map((r) => view.columns.map((c) => cell(r[c.key])).join(","));
+  return [head, ...body].join("\n");
 }
 
-export function downloadCsv(rows, fields, filename) {
-  const blob = new Blob([toCsv(rows, fields)], { type: "text/csv" });
+export function downloadBlob(blob, filename) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = filename;
+  document.body.appendChild(a);
   a.click();
+  a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
