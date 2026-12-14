@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>sec13f · 13F holdings and quarterly changes</title>
+  <meta name="description" content="Check whether an investment manager files SEC 13Fs, view holdings, and see quarter-over-quarter position changes.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1><a href="/">sec13f</a></h1>
+    <p class="tag">Does a manager file 13Fs? What do they hold, and what changed each quarter?</p>
+  </header>
+
+  <main>
+    <form id="search" autocomplete="off">
+      <input id="q" type="search" placeholder="Manager name (e.g. berkshire hathaway) or CIK" required>
+      <button type="submit">Search</button>
+    </form>
+    <p class="hint">Name search is a prefix match on the <b>manager</b> (adviser) name, not a fund name. Only entities that have filed a 13F-HR appear.</p>
+
+    <div id="status" role="status"></div>
+    <section id="matches" hidden></section>
+
+    <section id="filer" hidden>
+      <div class="filer-head">
+        <h2 id="filer-name"></h2>
+        <span id="filer-meta" class="muted"></span>
+      </div>
+      <nav class="tabs">
+        <button data-tab="changes" class="active">Quarterly changes</button>
+        <button data-tab="holdings">Holdings</button>
+        <button data-tab="filings">All filings</button>
+      </nav>
+
+      <div id="tab-changes" class="tab">
+        <div class="controls">
+          <label>Quarters
+            <select id="quarters">
+              <option>1</option><option>2</option><option selected>4</option>
+              <option>8</option><option>12</option><option>20</option>
+            </select>
+          </label>
+          <label>Show
+            <select id="status-filter">
+              <option value="moves" selected>Changes only</option>
+              <option value="all">Everything</option>
+              <option value="NEW">New</option><option value="ADDED">Added</option>
+              <option value="REDUCED">Reduced</option><option value="EXITED">Exited</option>
+            </select>
+          </label>
+          <button id="run-changes">Compare</button>
+          <button id="dl-changes" class="secondary" disabled>Download CSV</button>
+        </div>
+        <div id="changes-out"></div>
+      </div>
+
+      <div id="tab-holdings" class="tab" hidden>
+        <div class="controls">
+          <label>Period <select id="period"></select></label>
+          <button id="dl-holdings" class="secondary" disabled>Download CSV</button>
+        </div>
+        <div id="holdings-out"></div>
+      </div>
+
+      <div id="tab-filings" class="tab" hidden>
+        <div id="filings-out"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Data: SEC EDGAR 13F filings, fetched live and cached. 13Fs show long US-listed positions at quarter end
+    (filed up to 45 days later); they exclude shorts, swaps and non-US listings. Not investment advice.
+    <a href="https://github.com/23maxb/sec13f">Source on GitHub</a>.
+  </footer>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

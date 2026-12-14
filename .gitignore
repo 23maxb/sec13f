@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+out/
+node_modules/
+.wrangler/
+.dev.vars
+.DS_Store

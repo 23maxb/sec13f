@@ -1,0 +1,60 @@
+# sec13f
+
+Check whether an investment manager files SEC 13Fs, view its holdings, and see
+quarter-over-quarter position changes. Two front ends, same logic:
+
+- **Website** (`web/`): a Cloudflare Worker serving a static page plus a narrow,
+  cached proxy to SEC EDGAR. All parsing and diffing runs in the browser.
+- **CLI** (`sec13f/`): Python, standard library only.
+
+## Website
+
+```
+cd web
+npm install
+echo 'SEC_USER_AGENT="Your Name you@example.com"' > .dev.vars   # SEC requires a contact UA
+npx wrangler dev                       # http://localhost:8787
+npx wrangler secret put SEC_USER_AGENT # once, for production
+npx wrangler deploy
+```
+
+Link to a manager directly with `#cik=1067983`.
+
+Worker routes (GET only, everything else 400/404):
+
+| Route | SEC source | Cache |
+|---|---|---|
+| `/api/search?q=NAME` | EDGAR company browse, `type=13F-HR` (Atom) | 1 h |
+| `/api/submissions/CIK##########.json` | `data.sec.gov/submissions` | 1 h |
+| `/api/archives/{cik}/{acc}/{index.json,*.xml}` | filing documents | 30 d |
+
+The Worker only streams bytes, so it stays within the free plan's CPU limit
+even for managers with very large filings.
+
+## CLI
+
+```
+python3 -m venv .venv
+export SEC_USER_AGENT="Your Name you@example.com"
+.venv/bin/python -m sec13f "vorpal"                    # latest 13F-HR -> out/*.csv
+.venv/bin/python -m sec13f "vanguard" --pick 3         # several matches: choose one
+.venv/bin/python -m sec13f --cik 1067983 --list        # list all 13F filings
+.venv/bin/python -m sec13f --cik 1067983 --all         # download every 13F-HR
+.venv/bin/python -m sec13f --cik 1067983 --changes 8   # last 8 quarters of changes
+```
+
+## How changes are computed
+
+- Positions are keyed by (CUSIP, put/call), summing rows across managers and
+  discretion types. Share classes stay separate.
+- Status (NEW, ADDED, REDUCED, EXITED, UNCHANGED) is based on **share count**,
+  so price moves don't register as trades.
+- Amendments: `RESTATEMENT` replaces the period's report, `NEW HOLDINGS` adds to it.
+- `value` is normalized to dollars (filings before 2023-01-03 reported $1000s).
+- Pre-2013 filings are plain text and are skipped.
+
+## Caveats
+
+13Fs cover long positions in US-listed "13(f) securities" at quarter end, filed
+up to 45 days later. They exclude shorts, swaps/CFDs, non-US listings and
+private holdings, so a large fund can legitimately file nothing. Not investment advice.
