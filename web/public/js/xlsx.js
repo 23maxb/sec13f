@@ -106,15 +106,33 @@ function sheetXml(columns, rows) {
 <autoFilter ref="A1:${last}"/></worksheet>`;
 }
 
-export function xlsxBlob(view, sheetName = "Sheet1") {
-  const name = x(sheetName.replace(/[\\/?*[\]:]/g, " ").slice(0, 31));
+/** Excel-safe, unique sheet names (<=31 chars, no \ / ? * [ ] :). */
+function sheetNames(names) {
+  const used = new Set();
+  return names.map((raw, i) => {
+    let base = String(raw || `Sheet${i + 1}`).replace(/[\\/?*[\]:]/g, " ")
+      .replace(/^'+|'+$/g, "").replace(/\s+/g, " ").trim() || `Sheet${i + 1}`;
+    base = base.slice(0, 31);
+    let name = base, n = 2;
+    while (used.has(name.toLowerCase())) {
+      const suffix = ` (${n++})`;
+      name = base.slice(0, 31 - suffix.length) + suffix;
+    }
+    used.add(name.toLowerCase());
+    return name;
+  });
+}
+
+/** Workbook with one sheet per { name, view }. */
+export function xlsxWorkbook(sheets) {
+  const names = sheetNames(sheets.map((s) => s.name));
   const files = {
     "[Content_Types].xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
 <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
 <Default Extension="xml" ContentType="application/xml"/>
 <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
-<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("\n")}
 <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
 </Types>`,
     "_rels/.rels": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -123,16 +141,21 @@ export function xlsxBlob(view, sheetName = "Sheet1") {
 </Relationships>`,
     "xl/workbook.xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-<sheets><sheet name="${name}" sheetId="1" r:id="rId1"/></sheets>
-<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${name.replace(/'/g, "''")}'!$A$1:$${colName(view.columns.length - 1)}$${view.rows.length + 1}</definedName></definedNames>
+<sheets>${names.map((n, i) => `<sheet name="${x(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets>
+<definedNames>${sheets.map((s, i) => `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${x(names[i].replace(/'/g, "''"))}'!$A$1:$${colName(s.view.columns.length - 1)}$${s.view.rows.length + 1}</definedName>`).join("")}</definedNames>
 </workbook>`,
     "xl/_rels/workbook.xml.rels": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
-<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("\n")}
+<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
 </Relationships>`,
     "xl/styles.xml": STYLES,
-    "xl/worksheets/sheet1.xml": sheetXml(view.columns, view.rows),
   };
-  return zip(Object.entries(files).map(([n, s]) => ({ name: n, data: enc.encode(s) })));
+  sheets.forEach((s, i) => { files[`xl/worksheets/sheet${i + 1}.xml`] = sheetXml(s.view.columns, s.view.rows); });
+  return zip(Object.entries(files).map(([n, str]) => ({ name: n, data: enc.encode(str) })));
+}
+
+/** Single-sheet workbook (current view). */
+export function xlsxBlob(view, sheetName = "Sheet1") {
+  return xlsxWorkbook([{ name: sheetName, view }]);
 }

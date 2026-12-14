@@ -20,13 +20,48 @@
     </form>
     <p class="hint">Name search is a prefix match on the <b>manager</b> (adviser) name, not a fund name. Only entities that have filed a 13F-HR appear.</p>
 
+    <section id="lists-panel" aria-label="My lists">
+      <div class="lp-head">
+        <h3>My lists</h3>
+        <button id="new-list" type="button" class="secondary small-btn">+ New list</button>
+      </div>
+      <ul id="lists-ul"></ul>
+      <p id="lists-empty" class="muted small">No lists yet. Open a filer and click ☆ Save to start one. Lists are kept in this browser only.</p>
+    </section>
+
     <div id="status" role="status"></div>
     <section id="matches" hidden></section>
 
     <section id="filer" hidden>
+      <div id="listbar" hidden>
+        <div class="lb-top">
+          <span class="muted">List</span> <b id="lb-name"></b>
+          <button id="lb-close" type="button" class="linkish">Close list</button>
+        </div>
+        <nav id="lb-tabs" class="filer-tabs" aria-label="Filers in this list"></nav>
+        <p id="lb-empty" class="muted small" hidden>This list is empty. Open a filer and click ☆ Save to add it.</p>
+        <div class="export">
+          <span class="muted">Download this view for all in list:</span>
+          <button id="all-csv" class="secondary">CSV</button>
+          <button id="all-xlsx" class="secondary" title="One sheet per filer">Excel</button>
+          <button id="all-print" class="secondary">Print / PDF</button>
+        </div>
+      </div>
       <div class="filer-head">
         <h2 id="filer-name"></h2>
         <span id="filer-meta" class="muted"></span>
+        <div class="save-wrap">
+          <button id="save-btn" type="button" class="secondary" aria-haspopup="true" aria-expanded="false">☆ Save</button>
+          <div id="save-pop" class="popover" hidden>
+            <div class="pop-title">Save to list</div>
+            <ul></ul>
+            <p class="pop-empty muted small">No lists yet. Name one below.</p>
+            <form id="new-list-form" class="pop-new">
+              <input id="new-list-name" placeholder="New list name" maxlength="60" autocomplete="off">
+              <button type="submit">Create</button>
+            </form>
+          </div>
+        </div>
       </div>
       <div id="print-head" class="print-only">
         <div class="print-title"><b>sec13f</b> · <span id="ph-company"></span> <span id="ph-cik" class="muted"></span></div>
@@ -108,6 +143,8 @@
     </details>
     <p class="muted small">Weekly prices from Twelve Data, adjusted for splits and dividends. Ticker matched from CUSIP via OpenFIGI; check it, or type another.</p>
   </dialog>
+
+  <div id="print-all" aria-hidden="true"></div>
 
   <footer>
     Data: SEC EDGAR 13F filings, fetched live and cached. 13Fs show long US-listed positions at quarter end

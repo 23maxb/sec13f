@@ -40,6 +40,19 @@ KV for a day; tickers are cached for 90 days. If the limit is hit, cached data
 is served or a message is shown. Users can override the matched ticker.
 (Alpha Vantage was tried first but throttles requests from Cloudflare IPs.)
 
+### Saved lists and multiview
+
+Click **☆ Save** next to a filer's name to add it to one or more named lists
+(create, rename ✎ and delete ✕ under "My lists"). Lists live in the browser's
+localStorage, so they are per-browser and private to the user. Opening a list
+shows a tab per filer; data is cached per filer in memory (and preloaded for
+the current tab), so switching is instant. "Download this view for all in list"
+exports the current tab for every filer: one CSV with Filer/CIK columns, one
+Excel workbook with a sheet per filer, or one print/PDF with a page per filer.
+Holdings use each filer's selected period (latest by default); Quarterly
+changes use the current Quarters and Show settings. `#list=<id>&cik=<cik>`
+restores an open list on reload.
+
 ### Exports
 
 Every tab has **CSV**, **Excel** (.xlsx, built in the browser: typed numbers,
